@@ -1,0 +1,16 @@
+[package]
+name = "recentify-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Platform-independent rules for Recentify: folder scan, sort, search, path insertion."
+
+[dependencies]
+# NFKD 분해표. 직접 구현하면 유니코드 버전 갱신과 정확성을 보장하기 어렵다.
+unicode-normalization = "0.1"
+# 검색어마다 SIMD 부분 문자열 검색. 파일명 1만 개 질의를 1 ms 안에 끝내기 위해 쓴다.
+memchr = "2"
+# 설정 파일(JSON) 읽기·쓰기. 경로에 들어가는 따옴표, 역슬래시, 유니코드를 직접 처리하면 틀리기 쉽다.
+# derive 매크로는 쓰지 않아 빌드에 proc-macro가 들어오지 않는다.
+serde_json = "1"

@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recentify — drop recent files straight into your prompt</title>
+<meta name="description" content="A lightweight macOS utility that drops recent files straight into your prompt with one hotkey.">
+<meta property="og:title" content="Recentify">
+<meta property="og:description" content="Drop recent files straight into your prompt with one hotkey. Works in any macOS app.">
+<meta property="og:image" content="https://iamregularj.github.io/recentify/assets/og.png">
+<meta property="og:url" content="https://iamregularj.github.io/recentify/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://iamregularj.github.io/recentify/">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #ebeae4;
+    --panel: #f7f6f2;
+    --white: #ffffff;
+    --well: #dcdad2;
+    --ink: #161614;
+    --ink-2: #4f4e49;
+    --ink-3: #7d7b74;
+    --rule: #c9c7be;
+    --rule-dark: #161614;
+    --signal: #e04a1b;
+    --signal-dark: #a3320f;
+    --font-sans: "Space Grotesk", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15.5px/1.62 var(--font-sans);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Full architectural instrument manual sheet */
+  .sheet {
+    max-width: 1220px;
+    margin: 24px auto 48px;
+    background: var(--panel);
+    border: 1.5px solid var(--rule-dark);
+  }
+
+  /* Top specification bar */
+  .bar-top {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: stretch;
+    border-bottom: 1.5px solid var(--rule-dark);
+    font: 500 12px/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .bar-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-right: 1px solid var(--rule);
+  }
+  .bar-cell:last-child { border-right: 0; }
+  .brand {
+    text-decoration: none;
+    font: 700 14.5px/1 var(--font-sans);
+    text-transform: none;
+    letter-spacing: -0.02em;
+  }
+  .brand img {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  }
+  .spec-code { color: var(--ink-3); }
+  .signal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); flex: none; }
+  .langs { display: flex; gap: 4px; }
+  .langs button {
+    border: 1px solid transparent;
+    background: none;
+    padding: 4px 8px;
+    cursor: pointer;
+    color: var(--ink-3);
+    font: 500 11.5px/1 var(--font-mono);
+    transition: color 0.12s ease, border-color 0.12s ease;
+  }
+  .langs button:hover { color: var(--ink); }
+  .langs button[aria-pressed="true"] {
+    border-color: var(--rule-dark);
+    background: var(--white);
+    color: var(--ink);
+  }
+  .gh-link {
+    text-decoration: none;
+    color: var(--ink);
+    transition: color 0.12s ease;
+  }
+  .gh-link:hover { color: var(--signal); }
+
+  /* Hero: Industrial 2-pane split with interactive mechanical key module */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    border-bottom: 1.5px solid var(--rule-dark);
+  }
+  .hero-main {
+    padding: 56px 40px 50px;
+    border-right: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .tag-line {
+    font: 500 11.5px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0 0 22px;
+    font-size: clamp(36px, 4.8vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  html[lang="ko"] h1 { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.15; letter-spacing: -0.035em; }
+  html[lang="ja"] h1 { font-size: clamp(30px, 3.8vw, 48px); line-height: 1.22; }
+  h1 em { display: block; font-style: normal; color: var(--signal); }
+  .lead {
+    margin: 0 0 32px;
+    max-width: 38em;
+    font-size: 16px;
+    color: var(--ink-2);
+    line-height: 1.68;
+  }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 22px;
+    background: var(--ink);
+    color: var(--white);
+    text-decoration: none;
+    font: 600 14px/1 var(--font-sans);
+    border: 1.5px solid var(--ink);
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn-main:hover { background: var(--signal); border-color: var(--signal); }
+  .btn-main svg { width: 16px; height: 16px; }
+  .btn-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 18px;
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+    font: 500 13.5px/1 var(--font-mono);
+    border: 1px solid var(--rule-dark);
+    transition: background 0.14s ease;
+  }
+  .btn-sec:hover { background: var(--bg); }
+
+  /* Right hero hardware module */
+  .hero-unit {
+    padding: 34px 32px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-width: 0;
+  }
+  .unit-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 500 11px/1 var(--font-mono);
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .unit-readout {
+    font: 500 11.5px/1.3 var(--font-mono);
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .unit-readout b { color: var(--signal); font-weight: 600; }
+  .mech-pad {
+    background: var(--well);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  .mech-key {
+    height: 84px;
+    border-radius: 10px;
+    border: 1px solid #bbb8ae;
+    background: var(--white);
+    box-shadow: 0 5px 0 #b8b5ab, 0 8px 14px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    user-select: none;
+  }
+  .mech-key:active, .mech-key.hit {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #b8b5ab, 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  .mech-key.orange {
+    background: var(--signal);
+    border-color: #b63812;
+    color: #fff;
+    box-shadow: 0 5px 0 var(--signal-dark), 0 8px 14px rgba(224, 74, 27, 0.24);
+  }
+  .mech-key.orange:active, .mech-key.orange.hit {
+    box-shadow: 0 1px 0 var(--signal-dark);
+  }
+  .mech-key small { font: 500 10px/1 var(--font-mono); opacity: 0.72; text-transform: uppercase; }
+  .mech-key strong { font: 600 22px/1 var(--font-mono); }
+  .unit-specs {
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font: 500 11.5px/1.4 var(--font-mono);
+  }
+  .unit-specs span { color: var(--ink-3); display: block; font-size: 10px; }
+
+  /* Demo Plate (FIG. 01) */
+  .plate {
+    border-bottom: 1.5px solid var(--rule-dark);
+  }
+  .plate-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--white);
+    font: 500 12px/1 var(--font-mono);
+    flex-wrap: wrap;
+  }
+  .plate-tabs { display: flex; gap: 20px; flex-wrap: wrap; }
+  .plate-tab {
+    position: relative;
+    border: 0;
+    background: none;
+    padding: 5px 0 8px;
+    cursor: pointer;
+    color: var(--ink-3);
+    font: 500 12px/1 var(--font-mono);
+    transition: color 0.14s ease;
+  }
+  .plate-tab:hover { color: var(--ink); }
+  .plate-tab.active { color: var(--ink); }
+  .plate-tab .prog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--signal);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  .plate-tab.active .prog { opacity: 1; }
+  .plate-stage { padding: 38px 32px; background: #e3e1da; }
+  /* 시연 아래의 키 줄: 이 줄거리에서 누르는 키를 순서대로 미리 깔아 두고, 누르는 순간 그 키가 눌린다. */
+  .keydeck { display: none; justify-content: center; flex-wrap: wrap; gap: 18px 0; padding: 16px 24px 18px; border-top: 1px solid var(--rule); background: var(--panel); }
+  .keydeck.on { display: flex; }
+  .kd-group { display: flex; flex-direction: column; gap: 10px; padding: 0 22px; border-left: 1px solid var(--rule); }
+  .kd-group:first-child { border-left: 0; }
+  .kd-cap { font: 500 10px/1 var(--font-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kd-row { display: flex; gap: 12px; }
+  .kd { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 64px; cursor: pointer; }
+  .kd-key { min-width: 56px; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #bbb8ae; background: var(--white); box-shadow: 0 4px 0 #b8b5ab, 0 7px 12px rgba(0, 0, 0, 0.1); display: grid; place-items: center; font: 600 16px/1 var(--font-mono); color: var(--ink); transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.1s ease, color 0.1s ease, border-color 0.1s ease; }
+  .kd small { font: 500 11px/1.2 var(--font-sans); color: var(--ink-2); white-space: nowrap; transition: color 0.1s ease; }
+  .kd.hit .kd-key { transform: translateY(4px); background: var(--signal); border-color: #b63812; color: #fff; box-shadow: 0 0 0 var(--signal-dark), 0 1px 3px rgba(0, 0, 0, 0.25); }
+  .kd.hit small { color: var(--signal); font-weight: 600; }
+  .kd.done .kd-key { color: var(--ink-3); background: var(--panel); box-shadow: 0 2px 0 #c9c6bd; transform: translateY(2px); }
+  .kd.done small { color: var(--ink-3); }
+  @media (max-width: 640px) { .keydeck { flex-direction: column; align-items: center; } .kd-group { padding: 0 12px; border-left: 0; } .kd-row { gap: 8px; } .kd { min-width: 54px; } .kd-key { min-width: 46px; height: 40px; font-size: 14px; padding: 0 8px; } .kd small { font-size: 10.5px; } }
+
+  /* Works-in technical strip */
+  .compat-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 24px;
+    border-top: 1px solid var(--rule);
+    background: var(--panel);
+    font: 500 12px/1.4 var(--font-mono);
+    flex-wrap: wrap;
+  }
+  .compat-bar b { color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+  .compat-items { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink); }
+  .compat-items span:nth-child(n+3) { color: var(--ink-2); }
+
+  /* Live desktop demo (#desk) */
+  .desk { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+  .term {
+    position: relative;
+    height: 500px;
+    transition: filter 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #1d1f24;
+    border: 1px solid #000;
+    border-radius: 10px;
+    box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.32);
+    color: #d5d8e0;
+    font: 12.5px/1.6 var(--font-mono);
+    text-align: left;
+  }
+  .term .tab {
+    height: 36px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    background: #252830;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font: 500 12.5px var(--font-sans);
+    color: #fff;
+  }
+  .term .tab i { font-style: normal; color: #7c8190; }
+  .term .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+  .term .dot:nth-child(3) { margin-right: 8px; }
+  .term.back { filter: brightness(0.6); }
+  .tbody { flex: 1; min-height: 0; overflow: hidden; padding: 18px 18px 0; }
+  .log { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; word-break: break-all; }
+  .log .l { display: none; }
+  .log .l.on { display: block; }
+  .log .u { background: #2b2f38; color: #fff; padding: 3px 8px; margin: 0 -8px 3px; border-radius: 4px; }
+  .log .bl { color: #5fd38d; }
+  .log .lnk { color: #9fd0ff; }
+  .log .sp { color: #e2727b; }
+  .win { position: absolute; z-index: 2; opacity: 0; transform: translateY(10px) scale(0.97); transition: opacity 0.28s ease, transform 0.28s ease; pointer-events: none; }
+  .win.on { opacity: 1; transform: none; }
+  .browser { left: 8%; top: 34px; width: 74%; }
+  .browser img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35); }
+  .sel { position: absolute; left: -2.5%; top: -4.5%; width: 0; height: 0; display: none; border: 1px solid rgba(255, 255, 255, 0.95); outline: 1px solid rgba(0, 0, 0, 0.35); background: rgba(150, 150, 150, 0.28); }
+  .sel.on { display: block; }
+  .sel.flash { background: rgba(255, 255, 255, 0.82); }
+  .sel::before, .sel::after { content: ""; position: absolute; right: -1px; bottom: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); }
+  .sel::before { width: 23px; height: 1px; translate: 11px 0; }
+  .sel::after { width: 1px; height: 23px; translate: 0 11px; }
+  .sel.flash::before, .sel.flash::after { display: none; }
+
+  .chat { right: 5%; top: 30px; bottom: 46px; width: max(44%, 300px); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: #fff; color: #1c1c1e; border: 1px solid #dcdce0; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32); font: 13.5px/1.4 var(--font-sans); text-align: left; }
+  .cbar { flex: none; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #f4f4f5; border-bottom: 1px solid #dcdce0; font-weight: 600; }
+  .cbar .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+  .cbar .av { margin-left: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: #fff; font-size: 12px; font-weight: 700; }
+  .cbody { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 12px; }
+  .b { max-width: 84%; padding: 7px 12px; border-radius: 16px; background: #ececee; align-self: flex-start; }
+  .b.out { align-self: flex-end; background: #0a84ff; color: #fff; }
+  .b.later { display: none; }
+  .b.later.on { display: block; animation: pop-in 0.26s ease; }
+  .b.file { padding: 9px 10px; }
+  .b.file.on { display: flex; align-items: center; gap: 9px; }
+  .b.files { padding: 9px 10px; }
+  .b.files.on { display: flex; flex-direction: column; gap: 7px; }
+  .b.files .frow { display: flex; align-items: center; gap: 9px; }
+  .b.files .fi { width: 24px; height: 29px; font-size: 7.5px; }
+  .b.files .fn small { display: inline; margin-left: 6px; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+  .fi { flex: none; width: 30px; height: 36px; border-radius: 5px; display: grid; place-items: center; background: #e5484d; color: #fff; font-size: 9.5px; font-weight: 800; }
+  .fi.md { background: #fff; color: #0a64c8; }
+  .fn { min-width: 0; font-weight: 600; font-size: 12.5px; word-break: break-all; }
+  .fn small { display: block; font-weight: 400; font-size: 11.5px; color: #77777c; }
+  .b.out .fn small { color: rgba(255, 255, 255, 0.8); }
+  .dl { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid #dcdce0; font-weight: 700; transition: transform 0.1s ease, background 0.2s ease; }
+  .dl.down { transform: scale(0.82); }
+  .dl.done { background: #34c759; border-color: #34c759; color: #fff; }
+  .cinput { flex: none; margin: 0 12px 12px; min-height: 36px; display: flex; align-items: center; padding: 5px 12px; border-radius: 18px; border: 1px solid #dcdce0; color: #77777c; }
+  .cinput .chips { display: none; flex-wrap: wrap; gap: 4px; }
+  .cinput .chips.on { display: flex; animation: pop-in 0.2s ease; }
+  .cinput .chip { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 9px; background: #ececee; color: #1c1c1e; font-size: 12px; font-weight: 600; word-break: break-all; }
+  .cinput .chip .fi { width: 20px; height: 24px; font-size: 7px; border: 1px solid #dcdce0; }
+  .cinput .ph.off { display: none; }
+  .cursor { position: absolute; z-index: 5; left: 0; top: 0; opacity: 0; transition: opacity 0.15s ease; pointer-events: none; }
+  .cursor.on { opacity: 1; }
+  .cursor svg { display: block; }
+  .cursor::after { content: ""; position: absolute; left: -13px; top: -14px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--signal); opacity: 0; transform: scale(0.3); transition: transform 0.3s ease, opacity 0.3s ease; }
+  .cursor.click::after { opacity: 1; transform: none; }
+  .tbody .head { display: flex; align-items: center; gap: 14px; }
+  .tbody .d { color: #7c8190; }
+  .tbody b { color: #fff; font-weight: 600; }
+  .tbody .note { margin-top: 10px; border-left: 2px solid #3f4450; padding-left: 10px; color: #7c8190; }
+  .tline { flex: none; margin: 0 18px; padding: 7px 0 8px; border-top: 1px solid #484d59; border-bottom: 1px solid #484d59; word-break: break-all; }
+  .tline .pr { font-weight: 700; color: var(--signal); }
+  .tline .path { color: #9fd0ff; border-radius: 3px; transition: background 1s ease; }
+  .tline .path.flash { background: rgba(10, 132, 255, 0.45); transition: none; }
+  .caret { display: inline-block; width: 7px; height: 1.1em; margin-left: 2px; vertical-align: -0.18em; background: #b9bdc9; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .status { flex: none; padding: 6px 18px 12px 34px; color: #7c8190; }
+  .status .model { color: #d5d8e0; }
+  .status .cy { color: #56b6c2; }
+  .status .on { color: #e5c07b; font-weight: 600; }
+  .pop { position: absolute; z-index: 3; left: 50%; top: 48px; width: min(640px, 88%); translate: -50% 0; transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15); container-type: inline-size; }
+  .pop img { display: block; width: 100%; height: auto; border-radius: 12px; filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.42)); }
+  .pop .pv { position: absolute; inset: 0; opacity: 0; transition: opacity 0.14s ease; }
+  .pop .pv.on { opacity: 1; }
+  .gtabs { position: absolute; right: 100%; top: 7.6cqw; display: flex; flex-direction: column; align-items: flex-end; gap: 0.45cqw; }
+  .gtabs span { width: 2.95cqw; height: 3.82cqw; border-radius: 1.18cqw 0 0 1.18cqw; display: grid; place-items: center; font: 500 1.7cqw/1 -apple-system, BlinkMacSystemFont, sans-serif; background: rgba(238, 238, 238, 0.96); color: #777; transition: width 0.14s ease, background 0.14s ease; }
+  .gtabs span.on { width: 3.82cqw; background: #0a84ff; color: #fff; font-weight: 650; font-size: 1.84cqw; }
+  .js .pop { opacity: 0; transform: translateY(10px) scale(0.96); }
+  .js .pop.open { opacity: 1; transform: none; }
+  .thumb { position: absolute; z-index: 4; right: -12px; bottom: 16px; width: 160px; margin: 0; padding: 4px 4px 6px; border-radius: 8px; background: #fff; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); color: #333; font: 500 11px/1.3 var(--font-sans); text-align: center; transition: transform 0.35s ease, opacity 0.3s ease; }
+  .thumb img { display: block; width: 100%; border-radius: 5px; margin-bottom: 5px; border: 1px solid #e3e3e3; }
+  .js .thumb { opacity: 0; transform: translateX(60px); }
+  .js .thumb.on { opacity: 1; transform: none; }
+
+  /* 3-step horizontal hardware rail */
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1.5px solid var(--rule-dark); }
+  .step-cell { padding: 36px 28px; border-right: 1px solid var(--rule); min-width: 0; }
+  .step-cell:last-child { border-right: 0; }
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .step-num { font: 500 11px/1 var(--font-mono); color: var(--ink-3); letter-spacing: 0.08em; }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 54px;
+    padding: 0 16px;
+    border: 1.5px solid var(--rule-dark);
+    background: var(--white);
+    box-shadow: 4px 4px 0 var(--rule-dark);
+    font: 600 20px/1 var(--font-mono);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .step-cell:hover .step-badge { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--rule-dark); }
+  .step-cell h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.015em; }
+  .step-cell p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+  /* Industrial Spec Grid Sections */
+  .grid-sec {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    border-bottom: 1.5px solid var(--rule-dark);
+  }
+  .sec-rail {
+    padding: 36px 28px;
+    border-right: 1px solid var(--rule);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .sec-rail .code {
+    font: 500 11px/1 var(--font-mono);
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .sec-rail h2 { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
+  .rail-diagram {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 12px;
+    font: 500 11.5px/1.6 var(--font-mono);
+  }
+  .rail-diagram .r-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+  .rail-diagram .r-row:last-child { border-bottom: 0; }
+  .rail-diagram .r-row b { color: var(--ink); font-weight: 600; }
+  .rail-diagram .r-row.hi b { color: var(--signal); }
+  .sec-rail .foot-note { font: 400 12px/1.6 var(--font-mono); color: var(--ink-2); }
+
+  .sec-main { padding: 32px 40px; min-width: 0; }
+
+  .spec-table { width: 100%; border-collapse: collapse; }
+  .spec-table tr { border-bottom: 1px solid var(--rule); }
+  .spec-table tr:last-child { border-bottom: 0; }
+  .spec-table td { padding: 17px 0; vertical-align: top; }
+  .spec-table td:first-child { width: 58px; font: 500 12px/1.7 var(--font-mono); color: var(--signal); }
+  .spec-table td:nth-child(2) { width: 35%; font-weight: 650; padding-right: 22px; }
+  .spec-table td:nth-child(3) { color: var(--ink-2); font-size: 14.5px; }
+  .spec-table.steps-list td:nth-child(2) { width: auto; font-weight: 500; padding-right: 0; font-size: 15.5px; color: var(--ink); }
+
+  .cli-box {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    padding: 7px 11px;
+    border: 1px solid var(--rule-dark);
+    background: var(--white);
+    font: 500 12px/1.3 var(--font-mono);
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .cli-box:hover { background: var(--bg); }
+  .cli-box .cmd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cli-box .cp { color: var(--signal); flex: none; }
+
+  /* Inline keycaps inside Features table */
+  .kbd-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  kbd.sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 7px;
+    border: 1px solid var(--rule-dark);
+    background: var(--white);
+    box-shadow: 2px 2px 0 var(--rule-dark);
+    font: 500 11.5px/1 var(--font-mono);
+    color: var(--ink);
+  }
+  .lang-mini {
+    border: 1px solid var(--rule);
+    background: var(--white);
+    padding: 4px 8px;
+    font: 500 11.5px/1 var(--font-mono);
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .lang-mini.active { border-color: var(--rule-dark); color: var(--signal); font-weight: 600; }
+
+  /* Install schematic inside rail */
+  .dmg-mini {
+    border: 1px solid var(--rule);
+    background: var(--white);
+    padding: 18px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .dmg-mini img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
+  .dmg-mini .arr { font: 500 16px/1 var(--font-mono); color: var(--signal); }
+  .dmg-mini .apps {
+    width: 52px;
+    height: 44px;
+    border-radius: 4px 8px 8px 8px;
+    position: relative;
+    background: linear-gradient(180deg, #74bdfe, #3a8ee6);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .dmg-mini .apps::before { content: ""; position: absolute; left: 0; top: -6px; width: 22px; height: 8px; border-radius: 4px 4px 0 0; background: #67b3fb; }
+
+  /* Closing manual strip */
+  .manual-close {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 28px;
+    padding: 48px 40px;
+    background: var(--white);
+  }
+  .manual-close img { width: 46px; display: block; }
+  .manual-close h2 { margin: 0; font-size: clamp(26px, 3.6vw, 42px); letter-spacing: -0.035em; line-height: 1.1; }
+  .manual-foot {
+    padding: 16px 24px;
+    border-top: 1px solid var(--rule);
+    background: var(--bg);
+    display: flex;
+    justify-content: space-between;
+    font: 500 12px/1 var(--font-mono);
+    color: var(--ink-3);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .manual-foot a { text-decoration: none; }
+  .manual-foot a:hover { color: var(--ink); }
+
+  .still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .caret { animation: none; }
+  }
+
+  @media (max-width: 920px) {
+    .sheet { margin: 0; border-left: 0; border-right: 0; }
+    .hero, .grid-sec, .steps-grid, .manual-close { grid-template-columns: 1fr; }
+    .hero-main, .sec-rail, .step-cell { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .hero-main { padding: 36px 22px; }
+    .hero-unit, .sec-main, .sec-rail, .manual-close { padding: 28px 22px; }
+    .bar-top { grid-template-columns: 1fr auto; }
+    .bar-cell.hide-sm { display: none; }
+    .spec-table td { display: block; width: auto !important; padding: 4px 0; }
+    .spec-table tr { display: block; padding: 14px 0; }
+    .plate-stage { padding: 20px 14px; }
+    .term { height: 450px; font-size: 11px; }
+    .pop { top: 56px; width: 94%; }
+    .thumb { right: -4px; bottom: 60px; width: 112px; }
+    .browser { left: 4%; width: 92%; top: 56px; }
+    .chat { left: 5%; right: 5%; width: auto; top: 26px; bottom: 58px; }
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js");</script>
+
+<div class="sheet">
+  <div class="bar-top">
+    <a class="bar-cell brand" href="./"><img src="assets/icon.png" alt=""><span>Recentify</span></a>
+    <div class="bar-cell spec-code hide-sm"><span class="signal-dot"></span><span data-t="req">Apple Silicon Mac · tested on macOS 26</span></div>
+    <div class="bar-cell langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+    </div>
+    <a class="bar-cell gh-link hide-sm" href="https://github.com/iamregularj/recentify">GITHUB ↗</a>
+  </div>
+
+  <header class="hero">
+    <div class="hero-main">
+      <div class="tag-line"><span data-t="eyebrow">macOS · v0.1</span><span>MODEL RF-01</span></div>
+      <h1 data-h="h1">Pick your folders. <em>Recent files, one hotkey away.</em></h1>
+      <p class="lead" data-t="lead">Watch Downloads, Desktop, or any project folder. Press ⌥R to grab a file you just saved and drop it right into your prompt.</p>
+      <div class="actions">
+        <a class="btn-main" href="https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          <span data-t="download">Download for macOS</span>
+        </a>
+        <a class="btn-sec" href="https://github.com/iamregularj/recentify" data-t="source">View on GitHub</a>
+      </div>
+    </div>
+
+    <div class="hero-unit">
+      <div class="unit-head"><span>KEY MODULE</span><span>LOCAL ONLY</span></div>
+      <div class="mech-pad">
+        <button type="button" class="mech-key orange" id="mk-open"><small>OPEN</small><strong>⌥R</strong></button>
+        <button type="button" class="mech-key" id="mk-ins"><small>INSERT</small><strong>↩</strong></button>
+        <button type="button" class="mech-key" id="mk-tab"><small>MULTI</small><strong>tab</strong></button>
+        <button type="button" class="mech-key" id="mk-grp"><small>GROUPS</small><strong>⌘1–9</strong></button>
+      </div>
+      <div class="unit-readout">
+        <span id="unit-msg">READY · CLICK A KEY</span>
+        <b id="unit-code">RF-01</b>
+      </div>
+      <div class="unit-specs">
+        <div><span>NETWORK</span>0 BYTES</div>
+        <div><span>TARGETS</span>ANY TEXT FIELD</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="plate">
+    <div class="plate-bar">
+      <span>FIG. 01 — LIVE WORKFLOW</span>
+      <div class="plate-tabs">
+        <button type="button" class="plate-tab active" id="sc-a">01 <span data-t="sc1">Screenshot → Prompt</span><span class="prog" id="prog-a"></span></button>
+        <button type="button" class="plate-tab" id="sc-b">02 <span data-t="sc2">Chat → Review → Reply</span><span class="prog" id="prog-b"></span></button>
+      </div>
+      <button type="button" class="plate-tab" id="play-toggle"><span id="play-lbl" data-t="pause">Pause</span></button>
+    </div>
+
+    <div class="plate-stage">
+      <div class="desk" id="desk" aria-hidden="true">
+        <div class="term" id="term">
+          <div class="tab"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><svg width="16.2" height="10.8" viewBox="0 0 18 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#e2727b"><rect x="2" y="0" width="14" height="9"/><rect x="0" y="5" width="18" height="2"/><rect x="2" y="9" width="1" height="3"/><rect x="4" y="9" width="1" height="3"/><rect x="13" y="9" width="1" height="3"/><rect x="15" y="9" width="1" height="3"/></g><g fill="#252830"><rect x="4" y="2" width="1" height="3"/><rect x="13" y="2" width="1" height="3"/></g></svg>Claude Code <i>~/dev/my-app</i></div>
+          <div class="tbody">
+            <div class="head"><svg width="54" height="36" viewBox="0 0 18 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#e2727b"><rect x="2" y="0" width="14" height="9"/><rect x="0" y="5" width="18" height="2"/><rect x="2" y="9" width="1" height="3"/><rect x="4" y="9" width="1" height="3"/><rect x="13" y="9" width="1" height="3"/><rect x="15" y="9" width="1" height="3"/></g><g fill="#1d1f24"><rect x="4" y="2" width="1" height="3"/><rect x="13" y="2" width="1" height="3"/></g></svg><div><div><b>Claude Code</b> <span class="d">v2.1.358</span></div><div class="d">Opus 5.6 with xhigh effort</div><div class="d">/Users/you/dev/my-app</div></div></div>
+            <div class="note">Using Opus 5.6 · /model</div>
+            <div class="log">
+              <div class="l u" id="l-user">❯ <span id="l-say"></span><span id="l-path"></span></div>
+              <div class="l" id="l-read"><span class="bl">⏺</span> Read(toby-design-review.pdf)</div>
+              <div class="l" id="l-write"><span class="bl">⏺</span> Write(docs/review/review-feedback.md)</div>
+              <div class="l" id="l-write2"><span class="bl">⏺</span> Write(docs/review/review-issues.csv)</div>
+              <div class="l" id="l-write3"><span class="bl">⏺</span> Write(docs/review/review-next-steps.md)</div>
+              <div class="l" id="l-ans"><span class="bl">⏺</span> <span data-t="ans">Done. I wrote the review as 3 files in</span> <span class="lnk">/Users/you/dev/my-app/docs/review/</span></div>
+              <div class="l sp" id="l-spin"><span id="l-glyph">✻</span> Reviewing… <span class="d">(<span id="l-sec">1</span>s · esc to interrupt)</span></div>
+            </div>
+          </div>
+          <div class="tline"><span class="pr">❯ </span><span id="typed"></span><span id="path" class="path"></span><span class="caret"></span></div>
+          <div class="status"><div><span class="model">Opus 5.6</span> <span class="cy">[xhigh]</span> &gt; <span class="cy">~/dev/my-app</span></div><div><span class="on">▸▸ auto mode on</span> (shift+tab to cycle)</div></div>
+        </div>
+        <div class="win browser" id="browser"><img src="assets/reference.png" width="1110" height="656" alt=""><div class="sel" id="sel"></div></div>
+        <div class="win chat" id="chat">
+          <div class="cbar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="av">T</span>Toby</div>
+          <div class="cbody">
+            <div class="b" data-t="m0">Did you get a chance to look at the new design?</div>
+            <div class="b out" data-t="m1">Not yet. Can you send it over?</div>
+            <div class="b later" id="m2" data-t="m2">Here's the review doc. Tell me what you think!</div>
+            <div class="b later file" id="m3"><span class="fi">PDF</span><span class="fn">toby-design-review.pdf<small id="m3s">90 KB</small></span><span class="dl" id="dl">↓</span></div>
+            <div class="b out later files" id="m4">
+              <span class="frow"><span class="fi md">MD</span><span class="fn">review-next-steps.md<small>402 B</small></span></span>
+              <span class="frow"><span class="fi md">CSV</span><span class="fn">review-issues.csv<small>193 B</small></span></span>
+              <span class="frow"><span class="fi md">MD</span><span class="fn">review-feedback.md<small>511 B</small></span></span>
+            </div>
+          </div>
+          <div class="cinput"><span class="chips" id="chip"><span class="chip"><span class="fi md">MD</span>review-next-steps.md</span><span class="chip"><span class="fi md">CSV</span>review-issues.csv</span><span class="chip"><span class="fi md">MD</span>review-feedback.md</span></span><span class="ph" id="ph" data-t="ph">Message</span></div>
+        </div>
+        <div class="pop" id="pop">
+          <div class="gtabs"><span id="gt1" class="on">1</span><span id="gt2">2</span></div>
+          <picture><img id="shot-light" src="assets/popup-en-light.png" width="1360" height="688" alt=""></picture>
+          <picture class="pv" id="pv2"><img id="shot2-light" src="assets/popup2-en-light.png" width="1360" height="688" alt=""></picture>
+          <picture class="pv" id="pv3"><img id="shot3-light" src="assets/popup3-en-light.png" width="1360" height="688" alt=""></picture>
+          <picture class="pv" id="pv4"><img id="shot4-light" src="assets/popup4-en-light.png" width="1360" height="688" alt=""></picture>
+          <picture class="pv" id="pv5"><img id="shot5-light" src="assets/popup5-en-light.png" width="1360" height="688" alt=""></picture>
+          <picture class="pv" id="pv6"><img id="shot6-light" src="assets/popup6-en-light.png" width="1360" height="688" alt=""></picture>
+        </div>
+        <figure class="thumb" id="thumb"><img src="assets/shot-thumb.png" alt=""><figcaption data-t="cap">Screenshot saved to Desktop</figcaption></figure>
+        <div class="cursor" id="cursor"><svg width="20" height="24" viewBox="0 0 20 24"><path d="M2 1 L2 19 L7 14.5 L10.5 22 L13.5 20.6 L10 13.4 L17 13.4 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      </div>
+      <p class="sr" data-t="shotAlt"></p>
+    </div>
+
+    <div class="keydeck on" id="deck-a" aria-hidden="true"></div>
+    <div class="keydeck" id="deck-b" aria-hidden="true"></div>
+
+    <div class="compat-bar">
+      <b data-t="worksIn">Works in</b>
+      <div class="compat-items">
+        <span>Claude Code</span>
+        <span>Codex</span>
+        <span data-t="w1">terminals</span>
+        <span data-t="w2">editors</span>
+        <span data-t="w3">browsers</span>
+        <span data-t="w4">any text field</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps-grid">
+    <div class="step-cell">
+      <div class="step-top"><div class="step-badge" data-t="s0k">Folders</div><span class="step-num">STEP 01</span></div>
+      <h3 data-t="s2h">Pick your folders</h3>
+      <p data-t="s2p">Choose what to watch in Settings once.</p>
+    </div>
+    <div class="step-cell">
+      <div class="step-top"><div class="step-badge">⌥R</div><span class="step-num">STEP 02</span></div>
+      <h3 data-t="s1h">Open Recentify</h3>
+      <p data-t="s1p">See the latest files across your folders, newest first.</p>
+    </div>
+    <div class="step-cell">
+      <div class="step-top"><div class="step-badge">↩</div><span class="step-num">STEP 03</span></div>
+      <h3 data-t="s3h">Drop the file</h3>
+      <p data-t="s3p">It lands where you were typing: a path in a terminal, an attachment in a chat app. Keep typing and hit send when you're ready.</p>
+    </div>
+  </section>
+
+  <section class="grid-sec">
+    <div class="sec-rail">
+      <div>
+        <span class="code">SPEC 01 / <span data-t="whoKicker">Folders</span></span>
+        <h2 data-t="whoTitle">You choose what it watches</h2>
+      </div>
+      <div class="rail-diagram" aria-hidden="true">
+        <div class="r-row"><b>~/Desktop</b><span data-t="g1">Group 1</span></div>
+        <div class="r-row"><b>~/Downloads</b><span data-t="g1">Group 1</span></div>
+        <div class="r-row"><b>~/dev/my-app</b><span>-node_modules</span></div>
+        <div class="r-row hi"><b data-t="recv">~/Received</b><span data-t="g2">Group 2</span></div>
+      </div>
+    </div>
+    <div class="sec-main">
+      <table class="spec-table">
+        <tr><td>01</td><td data-t="p1h">Add any folder</td><td data-t="p1p">Downloads and Desktop are just starting points. Add project directories, incoming download folders, or anything else.</td></tr>
+        <tr><td>02</td><td data-t="pAh">Keep up with what your agents write</td><td data-t="pAp">Put the folders your agents write to in a group of their own. Whatever they just created or changed sits at the top, so you can see what's new at a glance.</td></tr>
+        <tr><td>03</td><td data-t="p2h">Include subfolders, skip the clutter</td><td data-t="p2p">Watch nested project folders while ignoring directories you never need, like build outputs or node_modules.</td></tr>
+        <tr><td>04</td><td data-t="p3h">Up to 9 folder groups</td><td data-t="p3p">Organize folders by context and flip between groups with ⌘1–⌘9.</td></tr>
+        <tr>
+          <td>05</td>
+          <td data-t="p4h">Only scans what you add</td>
+          <td>
+            <span data-t="p4p">Files outside your folders are never touched. Works from the CLI too:</span><br>
+            <button type="button" class="cli-box" id="cli-copy">
+              <span class="cmd">$ recentify folders add ~/dev/my-project</span>
+              <span class="cp" id="cli-badge" data-t="copy">Copy</span>
+            </button>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-sec">
+    <div class="sec-rail">
+      <div>
+        <span class="code">SPEC 02 / <span data-t="featKicker">Features</span></span>
+        <h2 data-t="featTitle">Built to stay out of your way</h2>
+      </div>
+      <div class="rail-diagram" aria-hidden="true">
+        <div class="r-row"><span>NETWORK</span><b>0 B</b></div>
+        <div class="r-row"><span>TELEMETRY</span><b>OFF</b></div>
+        <div class="r-row"><span>FILES</span><b>READ-ONLY</b></div>
+      </div>
+    </div>
+    <div class="sec-main">
+      <table class="spec-table">
+        <tr><td>F1</td><td data-t="f1h">All your folders, one list</td><td data-t="f1p">Downloads, Desktop, and project subfolders merged and sorted by recent activity.</td></tr>
+        <tr><td>F2</td><td data-t="f2h">Select multiple files</td><td data-t="f2p">Hit Tab to pick a few files and insert them all together.</td></tr>
+        <tr><td>F3</td><td data-t="f3h">Spaces won't break paths</td><td data-t="f3p">A path with spaces goes in intact, never split in two.</td></tr>
+        <tr><td>F4</td><td data-t="f4h">Keeps your clipboard intact</td><td data-t="f4p">Restores whatever you had copied right after inserting.</td></tr>
+        <tr><td>F5</td><td data-t="f5h">Local only</td><td data-t="f5p">No network calls, no telemetry, and your files are never modified.</td></tr>
+        <tr>
+          <td>F6</td>
+          <td data-t="f6h">Set it up your way</td>
+          <td>
+            <span data-t="f6p">Change folders, groups, shortcuts, and language anytime in Settings.</span>
+            <div class="kbd-row">
+              <kbd class="sm">⌘,</kbd><kbd class="sm">⌘T</kbd><kbd class="sm">⌘1</kbd><kbd class="sm">⌘2</kbd><kbd class="sm">⌘3</kbd>
+              <button type="button" class="lang-mini" data-lang-chip="en">English</button>
+              <button type="button" class="lang-mini" data-lang-chip="ko">한국어</button>
+              <button type="button" class="lang-mini" data-lang-chip="ja">日本語</button>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-sec" id="install">
+    <div class="sec-rail">
+      <div>
+        <span class="code">SPEC 03 / <span data-t="installKicker">Get started</span></span>
+        <h2 data-t="installTitle">How to install</h2>
+      </div>
+      <div class="dmg-mini" aria-hidden="true">
+        <img src="assets/icon.png" alt="">
+        <span class="arr">→</span>
+        <div class="apps">A</div>
+      </div>
+      <div class="foot-note" data-t="inote">Direct insertion needs Accessibility access. Without it, ↩ won't insert, though ⌘C still works to copy.</div>
+    </div>
+    <div class="sec-main">
+      <table class="spec-table steps-list">
+        <tr><td>01</td><td data-t="i1">Download Recentify and open the .dmg file.</td></tr>
+        <tr><td>02</td><td data-t="i2">Drag Recentify into Applications and launch it.</td></tr>
+        <tr><td>03</td><td data-t="i3">On first launch, macOS will ask for Accessibility access. Click Open System Settings and turn Recentify on.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="manual-close">
+    <img src="assets/potato.png" alt="">
+    <h2 data-t="finalTitle">Keep your hands on the keyboard.</h2>
+    <a class="btn-main" href="https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+      <span data-t="download">Download for macOS</span>
+    </a>
+  </div>
+
+  <footer class="manual-foot">
+    <span>RECENTIFY · MODEL RF-01</span>
+    <a href="https://github.com/iamregularj/recentify">github.com/iamregularj/recentify</a>
+  </footer>
+</div>
+
+<script>
+// 터미널은 받은 파일을 경로로 바꿔 적는다(Finder에서 끌어다 놓았을 때와 같은 모양).
+const PATH = String.raw`/Users/you/Desktop/Screenshot\ 2026-12-31\ at\ 10.02.11.png`;
+const T = {
+  en: {
+    h1: 'Pick your folders. <em>Recent files, one hotkey away.</em>',
+    say: "can you build a page like this? use this as a reference: ",
+    say2: "review this and write your feedback to a file: ",
+    recvDir: "Received", saved: "Saved to Received",
+    copy: "Copy", copied: "Copied", pause: "Pause", play: "Play",
+    dSys: "Screen", dTerm: "Terminal", dChat: "Messenger", kShot: "Capture", kOpen: "Open popup", kInsert: "Insert file", kClear: "Clear", kGroup1: "Group 1", kGroup2: "Group 2", kSend: "Send", kMark: "Pick 3",
+    shotAlt: "Demo showing a screenshot dropped into a Claude Code prompt via Recentify, followed by a file received in chat handed to Claude Code, and the three files Claude wrote picked with tab and dropped back into the chat in one go."
+  },
+  ko: {
+    title: "Recentify — 방금 저장한 파일을 바로 프롬프트에",
+    eyebrow: "macOS · v0.1",
+    h1: "폴더만 정해두면 <em>최근 파일이 바로 프롬프트로.</em>",
+    lead: "다운로드, 데스크톱, 프로젝트 폴더 등 자주 쓰는 폴더만 골라두세요. ⌥R 한 번으로 방금 저장한 파일을 찾아 쓰던 자리에 바로 넣을 수 있어요.",
+    download: "macOS 다운로드", source: "GitHub에서 보기",
+    req: "Apple Silicon Mac · macOS 26에서 테스트",
+    sc1: "스크린샷 → 프롬프트", sc2: "메신저 → 리뷰 → 회신",
+    copy: "복사", copied: "복사됨", pause: "일시정지", play: "재생",
+    dSys: "화면", dTerm: "터미널", dChat: "메신저", kShot: "화면 찍기", kOpen: "팝업 열기", kInsert: "파일 넣기", kClear: "지우기", kGroup1: "그룹 1", kGroup2: "그룹 2", kSend: "보내기", kMark: "3개 고르기",
+    shotAlt: "시연: 스크린샷을 찍어 Recentify 팝업으로 Claude Code 프롬프트에 넣습니다. 이어서 메신저로 받은 파일도 같은 방식으로 Claude Code에 넘기고, Claude가 쓴 파일 세 개를 tab으로 골라 한 번에 메신저에 붙여 다시 보냅니다.",
+    say: "이 화면 참고해서 비슷하게 페이지 만들어줘 ",
+    cap: "데스크톱에 스크린샷 저장됨",
+    say2: "이거 리뷰해서 파일로 정리해줘 ", recvDir: "받은 파일", recv: "~/받은 파일", saved: "받은 파일에 저장됨",
+    m0: "새 디자인 시안 봤어요?", m1: "아직이요. 파일로 보내줄래요?", m2: "여기 리뷰 문서예요. 보고 의견 주세요!", ph: "메시지 입력",
+    ans: "리뷰 결과를 파일 3개로 정리했습니다:",
+    worksIn: "지원 환경", w1: "터미널", w2: "에디터", w3: "브라우저", w4: "텍스트 입력창 어디든",
+    whoKicker: "폴더 설정", whoTitle: "추적 폴더는 직접 골라요",
+    g1: "그룹 1", g2: "그룹 2",
+    p1h: "원하는 폴더는 뭐든 추가", p1p: "다운로드와 데스크톱은 기본 추천일 뿐이에요. 작업 중인 프로젝트 폴더나 메신저로 받은 파일 폴더 등 원하는 곳을 자유롭게 추가할 수 있어요.",
+    pAh: "에이전트가 쏟아낸 결과물도 한곳에서", pAp: "에이전트가 파일을 쓰는 폴더를 그룹 하나로 따로 묶어두세요. 방금 만든 문서나 고친 파일이 맨 위에 올라와서, 무엇이 새로 생겼는지 바로 보여요.",
+    p2h: "하위 폴더는 포함, 불필요한 폴더는 제외", p2p: "프로젝트 안의 하위 폴더까지 한 번에 보면서도, 빌드 결과물이나 node_modules 같은 폴더는 깔끔하게 뺄 수 있어요.",
+    p3h: "최대 9개 폴더 그룹", p3p: "용도별로 폴더를 묶어두고 팝업에서 ⌘1–⌘9로 바로 전환해요.",
+    p4h: "등록하지 않은 폴더는 건드리지 않아요", p4p: "직접 추가한 폴더 안의 파일만 불러와요. 터미널 CLI로도 관리할 수 있어요:",
+    s0k: "폴더", s2h: "추적 폴더 고르기", s2p: "설정에서 추적할 폴더를 추가해요. 처음 한 번만 해두면 돼요.",
+    s1h: "팝업 열기", s1p: "등록한 폴더의 최근 파일이 최신순으로 한눈에 떠요.",
+    s3h: "파일 바로 넣기", s3p: "쓰던 자리에 파일이 바로 들어가요. 터미널에는 경로로, 메신저에는 첨부로요. 마저 쓰고 직접 전송하면 돼요.",
+    featKicker: "주요 기능", featTitle: "작지만 세심하게 챙겼어요",
+    f1h: "여러 폴더를 한 목록에", f1p: "다운로드, 데스크톱, 프로젝트 하위 폴더까지 한데 모아 최근 활동순으로 정리해 보여줘요.",
+    f2h: "여러 파일도 한 번에", f2p: "Tab 키로 여러 파일을 골라 한꺼번에 넣을 수 있어요.",
+    f3h: "띄어쓰기가 있어도 문제없이", f3p: "공백이 있는 경로도 둘로 쪼개지지 않고 그대로 들어가요.",
+    f4h: "복사해 둔 내용은 그대로", f4p: "파일을 넣은 뒤, 원래 클립보드 내용을 바로 복원해 둬요.",
+    f5h: "100% 로컬 동작", f5p: "외부 통신이나 데이터 수집 없이 내 Mac 안에서만 동작해요. 원본 파일도 건드리지 않아요.",
+    f6h: "내 손에 맞게 커스터마이징", f6p: "폴더, 그룹, 단축키, 언어까지 설정에서 편하게 바꿀 수 있어요.",
+    installKicker: "시작하기", installTitle: "설치 방법",
+    i1: "Recentify를 다운로드하고 .dmg 파일을 열어 주세요.",
+    i2: "Recentify를 응용 프로그램 폴더로 옮긴 뒤 실행해 주세요.",
+    i3: "처음 실행하면 macOS가 손쉬운 사용 권한을 요청해요. ‘시스템 설정 열기’를 눌러 Recentify를 켜 주세요.",
+    inote: "파일을 쓰던 자리에 바로 넣으려면 이 권한이 필요해요. 허용하기 전에는 ↩ 입력이 동작하지 않지만, ⌘C 복사는 그대로 쓸 수 있어요.",
+    finalTitle: "손은 키보드에 그대로."
+  },
+  ja: {
+    title: "Recentify — 保存したばかりのファイルをプロンプトへ",
+    eyebrow: "macOS 用 · バージョン 0.1",
+    h1: "フォルダを選ぶだけ。<em>新しいファイルがキー 1 つで。</em>",
+    lead: "ダウンロード、デスクトップ、プロジェクトフォルダなど、見張るフォルダを自分で選びます。そこに増えたファイルがホットキー 1 回で並び、選ぶとプロンプトにそのまま入ります。",
+    download: "macOS 版をダウンロード", source: "GitHub で見る",
+    req: "Apple Silicon Mac · macOS 26 で確認",
+    sc1: "スクショ → プロンプト", sc2: "チャット → レビュー → 返信",
+    copy: "コピー", copied: "コピー済み", pause: "一時停止", play: "再生",
+    dSys: "画面", dTerm: "ターミナル", dChat: "メッセンジャー", kShot: "スクショ", kOpen: "開く", kInsert: "ファイルを入れる", kClear: "消す", kGroup1: "グループ 1", kGroup2: "グループ 2", kSend: "送信", kMark: "3 つ選ぶ",
+    shotAlt: "デモ: スクリーンショットを撮り、Recentify のポップアップで Claude Code のプロンプトに入れます。続いてメッセンジャーで受け取ったファイルを同じ方法で Claude Code に渡し、Claude が書いた 3 つのファイルを tab で選び、まとめてメッセンジャーに添付して送り返します。",
+    say: "この画面を参考にして、似たページを作れる？ ",
+    cap: "スクリーンショットをデスクトップに保存",
+    say2: "これをレビューして、ファイルにまとめて ", recvDir: "受信ファイル", recv: "~/受信ファイル", saved: "受信ファイルに保存",
+    m0: "新しいデザイン案、見ました？", m1: "まだです。資料を送ってもらえますか？", m2: "レビュー資料です。意見をください！", ph: "メッセージを入力",
+    ans: "レビューを 3 つのファイルにまとめました:",
+    worksIn: "使える場所", w1: "ターミナル", w2: "エディタ", w3: "ブラウザ", w4: "文字を入力できる場所ならどこでも",
+    whoKicker: "コンセプト", whoTitle: "見張るフォルダは自分で決める",
+    g1: "グループ 1", g2: "グループ 2",
+    p1h: "好きなフォルダをどれでも", p1p: "ダウンロードとデスクトップは最初の提案にすぎません。プロジェクトフォルダや受け取ったファイルを置くフォルダなど、何でも追加できます。",
+    pAh: "エージェントの成果物も見失わない", pAp: "エージェントが書き出すフォルダを 1 つのグループにまとめます。作ったばかりのファイルや直したファイルが一番上に並び、何が増えたかすぐ分かります。",
+    p2h: "サブフォルダは含め、不要なものは除外", p2p: "プロジェクトのサブフォルダまで含め、ビルド出力のように見ないフォルダは除外します。",
+    p3h: "グループは 9 つまで", p3p: "フォルダをグループに分け、ポップアップで ⌘1–⌘9 で切り替えます。",
+    p4h: "それ以外は読みません", p4p: "選んだフォルダのファイルだけが一覧に出ます。コマンドラインからも:",
+    s0k: "フォルダ", s2h: "フォルダを決める", s2p: "設定で見張るフォルダを選びます。最初の一度だけです。",
+    s1h: "ポップアップを開く", s1p: "そのフォルダに増えたファイルが新しい順に 1 つの一覧に並びます。",
+    s3h: "ファイルを入れる", s3p: "入力していた位置に入ります。ターミナルにはパス、チャットには添付として。続きを書いて、送信は自分で行います。",
+    featKicker: "できること", featTitle: "小さな道具、ていねいな仕上げ",
+    f1h: "すべてのフォルダを 1 つの一覧に", f1p: "ダウンロード、デスクトップ、サブフォルダを含むプロジェクトフォルダをまとめ、最近のアクティビティ順に表示します。",
+    f2h: "複数のファイルをまとめて", f2p: "tab でファイルをマークし、まとめて挿入します。",
+    f3h: "空白があっても壊れないパス", f3p: "空白のあるパスも、途中で切れずにそのまま入ります。",
+    f4h: "クリップボードはそのまま", f4p: "挿入後、コピーしていた内容を元に戻します。",
+    f5h: "ローカルだけで動作", f5p: "ネットワーク通信もテレメトリもありません。ファイルは変更しません。",
+    f6h: "好きなように設定", f6p: "フォルダ、フォルダグループ、すべてのキー、言語を設定で変えられます。",
+    installKicker: "はじめる", installTitle: "インストール方法",
+    i1: "Recentify をダウンロードして、ディスクイメージを開きます。",
+    i2: "Recentify をアプリケーションフォルダにドラッグして、開きます。",
+    i3: "初回起動時に macOS がアクセシビリティの許可を求めます。「システム設定を開く」をクリックして Recentify をオンにします。",
+    inote: "挿入にはこの許可が必要です。それまでは ↩ で挿入できませんが、⌘C のコピーは使えます。",
+    finalTitle: "手はキーボードのままで。"
+  }
+};
+T.en.title = document.title;
+document.querySelectorAll("[data-t]").forEach(n => { if (!(n.dataset.t in T.en)) T.en[n.dataset.t] = n.textContent; });
+
+const A = { len: 11400, key4: 600, sel0: 900, sel1: 1900, flash: 1950, thumbIn: 2300, toTerm: 3100, thumbOut: 5600,
+  type0: 3500, type1: 5500, open: 6000, pick: 7800, insert: 8100, del: 10200 };
+const B = { len: 24600, msg: 500, file: 1100, cur0: 1500, cur1: 2300, click: 2450, toTerm: 3500,
+  type0: 3800, type1: 5100, open: 5500, group: 6800, pick: 8400, insert: 8700,
+  send: 9900, read: 10700, write: 11600, write2: 12200, write3: 12800, answer: 13700, toChat: 15600,
+  open2: 16200, group1: 17400, tab1: 18700, tab2: 19300, tab3: 19900, pick2: 21000, attach: 21300, send2: 22400 };
+// 줄거리마다 누르는 키를 순서대로. 화면 아래에 미리 깔아 두고, 그 시각이 되면 눌린다. [키, 이름표, 시각, 눌린 시간]
+const DECK = {
+  a: [["dSys", [["⇧⌘4", "kShot", A.key4, 800]]],
+      ["dTerm", [["⌥R", "kOpen", A.open, 750], ["↩", "kInsert", A.pick, 550], ["⌫", "kClear", A.del, 750]]]],
+  b: [["dTerm", [["⌥R", "kOpen", B.open, 750], ["⌘2", "kGroup2", B.group, 700], ["↩", "kInsert", B.pick, 550], ["↩", "kSend", B.send, 550]]],
+      ["dChat", [["⌥R", "kOpen", B.open2, 750], ["⌘1", "kGroup1", B.group1, 700], ["tab", "kMark", [B.tab1, B.tab2, B.tab3], 320], ["↩", "kInsert", B.pick2, 550], ["↩", "kSend", B.send2, 550]]]],
+};
+const deckKeys = { a: [], b: [] };
+const LOOP = A.len + B.len;
+const SPIN = ["·", "✢", "✳", "✶", "✻", "✽"];
+const el = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const fixed = params.has("t") ? Number(params.get("t")) : (matchMedia("(prefers-reduced-motion: reduce)").matches ? 7000 : null);
+let offsetMs = 0, anchor = performance.now(), paused = fixed !== null, lang = "en";
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => x * x * (3 - 2 * x);
+const on = (id, v, cls = "on") => el(id).classList.toggle(cls, Boolean(v));
+
+function clock() {
+  if (fixed !== null) return fixed;
+  if (paused) return offsetMs % LOOP;
+  return (offsetMs + (performance.now() - anchor)) % LOOP;
+}
+function seekTo(ms) {
+  offsetMs = ((ms % LOOP) + LOOP) % LOOP;
+  anchor = performance.now();
+  if (fixed === null) { paused = false; el("play-lbl").textContent = T[lang].pause; }
+  draw(clock());
+}
+
+function draw(t) {
+  const second = t >= A.len, u = second ? t - A.len : t, c = second ? B : A, L = T[lang];
+  const recvPath = `/Users/you/${L.recvDir.replace(/ /g, "\\ ")}/toby-design-review.pdf`;
+
+  on("sc-a", !second, "active");
+  on("sc-b", second, "active");
+  el("prog-a").style.transform = `scaleX(${!second ? clamp(u / A.len) : 0})`;
+  el("prog-b").style.transform = `scaleX(${second ? clamp(u / B.len) : 0})`;
+
+  const browser = !second && u < A.toTerm;
+  const chat = second && (u < B.toTerm || u >= B.toChat);
+  on("browser", browser); on("chat", chat); on("term", browser || chat, "back");
+
+  const selOn = !second && u >= A.sel0 && u < A.flash + 260;
+  const sp = ease(clamp((u - A.sel0) / (A.sel1 - A.sel0)));
+  el("sel").style.width = `${sp * 105}%`; el("sel").style.height = `${sp * 109}%`;
+  on("sel", selOn); on("sel", selOn && u >= A.flash, "flash");
+  on("thumb", !second && u >= A.thumbIn && u < A.thumbOut);
+
+  const say = second ? L.say2 : L.say, path = second ? recvPath : PATH;
+  const typed = Math.ceil(say.length * clamp((u - c.type0) / (c.type1 - c.type0)));
+  let keep = typed + (u >= c.insert ? path.length : 0);
+  if (!second && u >= A.del) keep = Math.floor((say.length + path.length) * (1 - clamp((u - A.del) / 650)));
+  const sent = second && u >= B.send;
+  if (sent) keep = 0;
+  const line = (say + path).slice(0, keep);
+  el("typed").textContent = line.slice(0, say.length);
+  el("path").textContent = line.slice(say.length);
+  on("path", u >= c.insert && u < c.insert + 300, "flash");
+
+  el("l-say").textContent = L.say2; el("l-path").textContent = recvPath;
+  on("l-user", sent); on("l-read", second && u >= B.read); on("l-write", second && u >= B.write); on("l-write2", second && u >= B.write2); on("l-write3", second && u >= B.write3); on("l-ans", second && u >= B.answer);
+  on("l-spin", sent && u < B.answer);
+  el("l-glyph").textContent = SPIN[Math.floor(u / 130) % SPIN.length];
+  el("l-sec").textContent = Math.max(1, Math.floor((u - B.send) / 1000));
+
+  const open = second ? (u >= B.open + 150 && u < B.insert) || (u >= B.open2 + 150 && u < B.attach) : u >= A.open + 150 && u < A.insert;
+  // 3: 그룹 1(Claude가 쓴 파일 셋이 맨 위), 4~6: tab으로 하나씩 고른 모습.
+  const view = !second ? 1 : u >= B.tab3 + 90 ? 6 : u >= B.tab2 + 90 ? 5 : u >= B.tab1 + 90 ? 4 : u >= B.group1 + 120 ? 3 : u >= B.group + 120 ? 2 : 1;
+  on("pop", open, "open"); for (const n of [2, 3, 4, 5, 6]) on(`pv${n}`, view === n);
+  on("gt1", view !== 2); on("gt2", view === 2);
+
+  const after = !second && u < 500;
+  on("m2", after || (second && u >= B.msg)); on("m3", after || (second && u >= B.file)); on("m4", after || (second && u >= B.send2));
+  const saved = after || (second && u >= B.click + 120);
+  on("dl", saved, "done"); on("dl", second && u >= B.click && u < B.click + 140, "down");
+  el("dl").textContent = saved ? "✓" : "↓";
+  el("m3s").textContent = saved ? L.saved : "90 KB";
+  const chip = second && u >= B.attach && u < B.send2;
+  on("chip", chip); on("ph", chip, "off");
+  const pointer = second && u >= B.cur0 - 150 && u < B.click + 650;
+  on("cursor", pointer); on("cursor", second && u >= B.click && u < B.click + 380, "click");
+  if (pointer) {
+    const d = el("desk").getBoundingClientRect(), b = el("dl").getBoundingClientRect();
+    const p = ease(clamp((u - B.cur0) / (B.cur1 - B.cur0)));
+    const x = b.left + b.width / 2 - d.left - 150 * (1 - p), y = b.top + b.height / 2 - d.top + 110 * (1 - p);
+    el("cursor").style.transform = `translate(${x - 2}px, ${y - 1}px)`;
+  }
+
+  on("deck-a", !second); on("deck-b", second);
+  for (const [node, at, len] of deckKeys[second ? "b" : "a"]) {
+    const times = [].concat(at);
+    node.classList.toggle("hit", times.some(x => u >= x && u < x + len));
+    node.classList.toggle("done", u >= times[times.length - 1] + len);
+  }
+}
+function tick() { draw(clock()); if (fixed === null) requestAnimationFrame(tick); }
+
+function setLang(next) {
+  lang = T[next] ? next : "en";
+  document.documentElement.lang = lang;
+  document.title = T[lang].title;
+  document.querySelectorAll("[data-t]").forEach(n => {
+    if (n.dataset.t in T[lang]) n.textContent = T[lang][n.dataset.t];
+  });
+  document.querySelector("[data-h]").innerHTML = T[lang].h1;
+  el("shot-light").src = `assets/popup-${lang}-light.png`;
+  el("shot2-light").src = `assets/popup2-${lang}-light.png`;
+  for (const n of [3, 4, 5, 6]) el(`shot${n}-light`).src = `assets/popup${n}-${lang}-light.png`;
+  document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  document.querySelectorAll("[data-lang-chip]").forEach(b => b.classList.toggle("active", b.dataset.langChip === lang));
+  el("play-lbl").textContent = paused ? T[lang].play : T[lang].pause;
+  draw(clock());
+}
+
+document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => {
+  setLang(b.dataset.lang);
+  history.replaceState(null, "", b.dataset.lang === "en" ? location.pathname : `?lang=${b.dataset.lang}`);
+}));
+document.querySelectorAll("[data-lang-chip]").forEach(b => b.addEventListener("click", () => {
+  const next = b.dataset.langChip;
+  setLang(next);
+  history.replaceState(null, "", next === "en" ? location.pathname : `?lang=${next}`);
+}));
+
+// 키 줄을 만든다. 키를 누르면 그 키가 눌리는 장면으로 간다.
+for (const id of ["a", "b"]) {
+  for (const [cap, keys] of DECK[id]) {
+    const group = document.createElement("div"); group.className = "kd-group";
+    const title = document.createElement("span"); title.className = "kd-cap"; title.dataset.t = cap; title.textContent = T[lang][cap];
+    const row = document.createElement("div"); row.className = "kd-row";
+    for (const [key, label, at, len] of keys) {
+      const k = document.createElement("div"); k.className = "kd";
+      const face = document.createElement("span"); face.className = "kd-key"; face.textContent = key;
+      const name = document.createElement("small"); name.dataset.t = label; name.textContent = T[lang][label];
+      k.append(face, name); row.append(k); deckKeys[id].push([k, at, len]);
+      k.addEventListener("click", () => seekTo((id === "b" ? A.len : 0) + Math.max(0, [].concat(at)[0] - 400)));
+    }
+    group.append(title, row); el(`deck-${id}`).append(group);
+  }
+}
+
+el("sc-a").addEventListener("click", () => seekTo(0));
+el("sc-b").addEventListener("click", () => seekTo(A.len));
+el("play-toggle").addEventListener("click", () => {
+  if (fixed !== null) return;
+  if (paused) { anchor = performance.now(); paused = false; }
+  else { offsetMs = clock(); paused = true; }
+  el("play-lbl").textContent = paused ? T[lang].play : T[lang].pause;
+});
+
+// Interactive hardware key module actions
+function flashKey(id, msg, code, jumpMs) {
+  const btn = el(id);
+  btn.classList.add("hit");
+  setTimeout(() => btn.classList.remove("hit"), 160);
+  el("unit-msg").textContent = msg;
+  el("unit-code").textContent = code;
+  if (typeof jumpMs === "number") seekTo(jumpMs);
+}
+el("mk-open").addEventListener("click", () => flashKey("mk-open", "OPEN POPUP · NEWEST FIRST", "⌥R", 6300));
+el("mk-ins").addEventListener("click", () => flashKey("mk-ins", "INSERT QUOTED PATH", "↩", 8200));
+el("mk-tab").addEventListener("click", () => flashKey("mk-tab", "MARK MULTIPLE FILES", "TAB"));
+el("mk-grp").addEventListener("click", () => flashKey("mk-grp", "SWITCH FOLDER GROUP 2", "⌘2", A.len + 7100));
+
+// CLI copy button
+el("cli-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText("recentify folders add ~/dev/my-project"); } catch {}
+  el("cli-badge").textContent = T[lang].copied;
+  clearTimeout(el("cli-copy")._tm);
+  el("cli-copy")._tm = setTimeout(() => { el("cli-badge").textContent = T[lang].copy; }, 1400);
+});
+
+const guess = (navigator.language || "en").slice(0, 2).toLowerCase();
+setLang(params.get("lang") || (T[guess] ? guess : "en"));
+if (fixed !== null) document.documentElement.classList.add("still");
+tick();
+</script>
+</body>
+</html>
