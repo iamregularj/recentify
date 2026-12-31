@@ -4,6 +4,8 @@
 
 A macOS tool: pick your folders, and the file you just saved goes into your prompt with one hotkey.
 
+**[Website and demo](https://iamregularj.github.io/recentify/)** · **[Download for macOS](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)**
+
 Choose the folders to watch: Downloads, Desktop, a project folder. Press `⌥R` to see their most recent files in one list, then `↩` to put one where you were typing. It works with coding agents like Claude Code and Codex, and in any app you can type in.
 
 - **You choose the folders.** Add as many as you like (a project, your downloads, the folder your agents write to), include subfolders, and exclude ones like `node_modules`. Folders can be split into up to 9 groups.
@@ -14,7 +16,7 @@ Choose the folders to watch: Downloads, Desktop, a project folder. Press `⌥R` 
 
 ## Install
 
-1. Download the `.dmg` from the [latest release](https://github.com/iamregularj/recentify/releases/latest) and open it.
+1. Download [Recentify.dmg](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg) and open it.
 2. Drag Recentify into Applications and launch it.
 3. On first launch macOS asks for the **Accessibility** permission. Click **Open System Settings** and switch Recentify on.
 

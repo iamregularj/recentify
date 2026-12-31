@@ -4,6 +4,8 @@
 
 폴더만 정해 두면, 방금 생긴 파일을 단축키 한 번으로 프롬프트에 넣는 macOS 도구입니다.
 
+**[웹사이트와 데모](https://iamregularj.github.io/recentify/?lang=ko)** · **[macOS 다운로드](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)**
+
 다운로드, 데스크톱, 프로젝트 폴더처럼 지켜볼 폴더를 고릅니다. `⌥R`을 누르면 그 폴더들의 최근 파일이 한 목록에 뜨고, `↩`를 누르면 쓰던 자리에 들어갑니다. Claude Code, Codex 같은 코딩 에이전트는 물론 글을 입력할 수 있는 앱이면 어디서나 됩니다.
 
 - **볼 폴더는 내가 정합니다.** 프로젝트 폴더, 받은 파일 폴더, 에이전트가 결과물을 쓰는 폴더까지 원하는 만큼 추가하고, 하위 폴더를 포함하거나 `node_modules` 같은 폴더를 제외합니다. 폴더는 9개 그룹까지 나눌 수 있습니다.
@@ -14,7 +16,7 @@
 
 ## 설치
 
-1. [최신 릴리스](https://github.com/iamregularj/recentify/releases/latest)에서 `.dmg`를 내려받아 엽니다.
+1. [Recentify.dmg](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)를 내려받아 엽니다.
 2. Recentify를 응용 프로그램 폴더로 끌어다 놓고 켭니다.
 3. 처음 켜면 macOS가 **손쉬운 사용** 권한을 묻습니다. **시스템 설정 열기**를 눌러 Recentify를 켭니다.
 

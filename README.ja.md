@@ -4,6 +4,8 @@
 
 フォルダを選んでおくだけで、保存したばかりのファイルをホットキー 1 つでプロンプトに入れる macOS ツールです。
 
+**[ウェブサイトとデモ](https://iamregularj.github.io/recentify/?lang=ja)** · **[macOS 版をダウンロード](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)**
+
 ダウンロード、デスクトップ、プロジェクトフォルダなど、見張るフォルダを選びます。`⌥R` を押すとそのフォルダの最近のファイルが 1 つの一覧に並び、`↩` を押すと入力していた位置に入ります。Claude Code や Codex などのコーディングエージェントはもちろん、文字を入力できるアプリならどこでも使えます。
 
 - **見張るフォルダは自分で決めます。** プロジェクト、受信ファイル、エージェントが書き出すフォルダなどを好きなだけ追加し、サブフォルダを含めたり、`node_modules` のようなフォルダを除外したりできます。フォルダは 9 グループまで分けられます。
@@ -14,7 +16,7 @@
 
 ## インストール
 
-1. [最新リリース](https://github.com/iamregularj/recentify/releases/latest)から `.dmg` をダウンロードして開きます。
+1. [Recentify.dmg](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg) をダウンロードして開きます。
 2. Recentify をアプリケーションフォルダにドラッグして起動します。
 3. 初回起動時に macOS が **アクセシビリティ** の許可を求めます。**システム設定を開く** をクリックして Recentify をオンにします。
 
