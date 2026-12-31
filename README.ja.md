@@ -1,10 +1,10 @@
 # Recentify
 
-[![English](https://img.shields.io/badge/English-8c877d)](README.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-8c877d)](README.ko.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-b8660a)](README.ja.md)
+[![English](https://img.shields.io/badge/English-8c877d)](README.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-8c877d)](README.ko.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-e04a1b)](README.ja.md)
 
 フォルダを選んでおくだけで、保存したばかりのファイルをホットキー 1 つでプロンプトに入れる macOS ツールです。
 
-**[ウェブサイトとデモ](https://iamregularj.github.io/recentify/?lang=ja)** · **[macOS 版をダウンロード](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)**
+[![Download for macOS](https://img.shields.io/badge/Download%20for%20macOS-161614?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg) [![Website & demo](https://img.shields.io/badge/Website%20%26%20demo-e04a1b?style=for-the-badge)](https://iamregularj.github.io/recentify/?lang=ja)
 
 ダウンロード、デスクトップ、プロジェクトフォルダなど、見張るフォルダを選びます。`⌥R` を押すとそのフォルダの最近のファイルが 1 つの一覧に並び、`↩` を押すと入力していた位置に入ります。Claude Code や Codex などのコーディングエージェントはもちろん、文字を入力できるアプリならどこでも使えます。
 

@@ -1,10 +1,10 @@
 # Recentify
 
-[![English](https://img.shields.io/badge/English-b8660a)](README.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-8c877d)](README.ko.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8c877d)](README.ja.md)
+[![English](https://img.shields.io/badge/English-e04a1b)](README.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-8c877d)](README.ko.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8c877d)](README.ja.md)
 
 A macOS tool: pick your folders, and the file you just saved goes into your prompt with one hotkey.
 
-**[Website and demo](https://iamregularj.github.io/recentify/)** · **[Download for macOS](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)**
+[![Download for macOS](https://img.shields.io/badge/Download%20for%20macOS-161614?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg) [![Website & demo](https://img.shields.io/badge/Website%20%26%20demo-e04a1b?style=for-the-badge)](https://iamregularj.github.io/recentify/)
 
 Choose the folders to watch: Downloads, Desktop, a project folder. Press `⌥R` to see their most recent files in one list, then `↩` to put one where you were typing. It works with coding agents like Claude Code and Codex, and in any app you can type in.
 

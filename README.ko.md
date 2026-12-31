@@ -1,10 +1,10 @@
 # Recentify
 
-[![English](https://img.shields.io/badge/English-8c877d)](README.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-b8660a)](README.ko.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8c877d)](README.ja.md)
+[![English](https://img.shields.io/badge/English-8c877d)](README.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-e04a1b)](README.ko.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8c877d)](README.ja.md)
 
 폴더만 정해 두면, 방금 생긴 파일을 단축키 한 번으로 프롬프트에 넣는 macOS 도구입니다.
 
-**[웹사이트와 데모](https://iamregularj.github.io/recentify/?lang=ko)** · **[macOS 다운로드](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg)**
+[![Download for macOS](https://img.shields.io/badge/Download%20for%20macOS-161614?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/iamregularj/recentify/releases/latest/download/Recentify.dmg) [![Website & demo](https://img.shields.io/badge/Website%20%26%20demo-e04a1b?style=for-the-badge)](https://iamregularj.github.io/recentify/?lang=ko)
 
 다운로드, 데스크톱, 프로젝트 폴더처럼 지켜볼 폴더를 고릅니다. `⌥R`을 누르면 그 폴더들의 최근 파일이 한 목록에 뜨고, `↩`를 누르면 쓰던 자리에 들어갑니다. Claude Code, Codex 같은 코딩 에이전트는 물론 글을 입력할 수 있는 앱이면 어디서나 됩니다.
 
